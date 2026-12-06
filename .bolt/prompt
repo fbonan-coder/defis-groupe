@@ -1,0 +1,10 @@
+Projet « Les défis du groupe » : app web mobile (Vite, JavaScript vanilla, sans framework) pour un petit groupe d'amis qui se lancent des défis de pompes, gainage et squats, validés par la caméra du téléphone (MediaPipe Pose chargé depuis cdn.jsdelivr.net).
+
+Règles pour les modifications :
+- Garder JavaScript vanilla et Vite. Ne pas ajouter React, Tailwind ni d'autre framework.
+- Interface en français, vouvoiement.
+- Backend : Supabase, schéma dans supabase/migrations/. Toute évolution du schéma passe par une nouvelle migration.
+- Pas d'authentification : chaque membre choisit son prénom au premier lancement (stocké dans localStorage, clé « defisMoi »).
+- src/store.js est la seule porte d'accès aux données ; il bascule en mode local si VITE_SUPABASE_URL est absent.
+- src/detect.js contient les règles de validation des mouvements ; ne pas modifier les seuils sans le demander.
+- La caméra en direct peut être bloquée dans l'aperçu Bolt : tester sur l'URL déployée.

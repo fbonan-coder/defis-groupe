@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les défis du groupe</title>
+<meta name="theme-color" content="#1d3bff">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vestiaire entre copains, direct et tonique
+   IDEA: le tableau d'affichage d'une salle de sport, chiffres énormes
+   PICTURE: l'écran caméra avec squelette et compteur, en haut
+   COLOUR and TYPE: bleu cobalt, jaune « valide », rouge « refusé » ; Barlow Condensed + Barlow
+   LAYOUT: une colonne : défi du groupe, choix d'exercice, écran de séance, commandes, journal */
+:root{color-scheme:light dark;--bg:light-dark(#f5f4ef,#0c0f1d);--ink:light-dark(#121420,#eef0f8);--mut:light-dark(#5b5f70,#a3a8bd);--card:light-dark(#fff,#161a2e);--line:light-dark(#e3e1d8,#272c45);--co:#1d3bff;--co2:light-dark(#1d3bff,#5b74ff);--ok:#ffcf33;--ko:#ff4d3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--co);color:#fff;padding:18px 0 20px}
+.top h1{font:800 32px/1.05 "Barlow Condensed",sans-serif;margin:0 0 2px}
+.top p{margin:0;opacity:.85;font-size:15px}
+.gl{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px;font-weight:600}
+.gl span:last-child{white-space:nowrap}
+.gauge{margin-top:6px;height:16px;border-radius:8px;background:rgba(255,255,255,.18);display:flex;overflow:hidden}
+.gauge i{display:block;height:100%;transition:width .6s}
+.mem{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border-radius:999px;padding:5px 6px 5px 12px;font-size:14px;white-space:nowrap}
+.chip b{width:10px;height:10px;border-radius:3px}
+.chip small{opacity:.8}
+.chip button{min-height:28px;width:28px;padding:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:16px}
+.chip.me{padding-right:12px}
+.wa{background:#25d366;color:#0b2e17;text-decoration:none}
+.hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4);font-size:14px;min-height:46px}
+.sample{font-size:12px;opacity:.7;margin-top:8px}
+</style>
+<header class="top">
+ <div class="wrap">
+  <h1>Les défis du groupe</h1>
+  <p>Faites votre série, mettez les autres au défi d'égaler votre score.</p>
+  <div class="mem" id="mem"></div>
+  <div class="hrow"><a class="btn wa" id="inv" target="_blank" rel="noopener">Inviter par WhatsApp</a><button class="ghost" id="bMe"></button></div>
+  <div class="sample" id="note" hidden>Mode local : les défis restent sur ce téléphone tant que Supabase n'est pas connecté.</div>
+ </div>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:16px 0 0}
+.dc{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:inset 0 0 0 1.5px var(--line);display:flex;flex-direction:column;gap:8px}
+.dc.mine{box-shadow:inset 0 0 0 2px var(--co2)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.dh strong{color:var(--ink)}
+.dh button{min-height:32px;width:32px;padding:0;background:transparent;color:var(--mut);font-size:18px}
+.dt{font-size:40px;color:var(--co2)}
+.dt small{font:600 16px Barlow,sans-serif;color:var(--ink)}
+.dl{list-style:none;margin:0;padding:0;font-size:14px}
+.dl li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.dl b{white-space:nowrap;font-weight:600}.dl .y{color:light-dark(#8a6a00,var(--ok))}.dl .x{color:var(--ko)}.dl .w{color:var(--mut);font-weight:400}
+.dc .pri{margin-top:auto}
+.none{color:var(--mut);font-size:15px;margin:16px 0 0}
+.act{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--co2);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;margin:16px 0 0;font-weight:600}
+.act button{min-height:38px;background:rgba(255,255,255,.18);color:#fff;font-size:14px}
+</style>
+<section class="wrap" aria-label="Défis en cours">
+ <h3 style="margin-top:20px">Défis en cours</h3>
+ <div class="board" id="board"></div>
+ <h3>Aujourd'hui dans le groupe</h3>
+ <ul class="feed" id="feed"></ul>
+</section>
+
+<style>
+.feed{list-style:none;margin:6px 0 0;padding:0}
+.feed li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed time{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(8,10,24,.72);display:grid;place-items:center;padding:16px;z-index:10}
+.ovc{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;width:min(420px,100%);display:grid;gap:12px}
+.ovc h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.ovc p{margin:0;color:var(--mut)}
+.ovl{display:flex;flex-wrap:wrap;gap:8px}
+.ovl button{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.ovc input{font:500 16px Barlow;min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;background:var(--bg);color:var(--ink)}
+</style>
+<div class="ov" id="ov" hidden>
+ <form class="ovc" id="ovF">
+  <h2>Qui êtes-vous ?</h2>
+  <p id="ovP">Touchez votre prénom, ou ajoutez-le pour rejoindre le groupe.</p>
+  <div class="ovl" id="ovList"></div>
+  <input id="ovN" maxlength="24" placeholder="Votre prénom" aria-label="Votre prénom" autocomplete="given-name">
+  <button class="pri" type="submit">Rejoindre le groupe</button>
+ </form>
+</div>
+
+<style>
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--card);border-radius:14px;padding:5px;margin:16px 0 0;box-shadow:inset 0 0 0 1.5px var(--line)}
+.tabs button{background:transparent;color:var(--mut);font:800 20px "Barlow Condensed",sans-serif}
+.tabs button[aria-selected=true]{background:var(--co2);color:#fff}
+.stage{position:relative;margin:12px 0 0;border-radius:18px;overflow:hidden;background:#0a0c16;aspect-ratio:16/9}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage video{display:none}
+.hud{position:absolute;left:14px;top:10px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+.hud .num{font-size:clamp(48px,12vw,110px);color:var(--ok)}
+.hud small{display:block;font:600 14px Barlow,sans-serif;opacity:.9}
+.ko{position:absolute;right:14px;top:14px;color:#fff;text-align:right;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.ko .num{font-size:clamp(30px,6vw,48px);color:var(--ko)}
+.ko small{display:block;font:600 13px Barlow,sans-serif}
+.cue{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,12,22,.78);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.cue.good{background:#1d3bff}.cue.bad{background:var(--ko)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#c9cde0;padding:20px;gap:6px}
+.empty strong{color:#fff;font:800 26px "Barlow Condensed",sans-serif}
+</style>
+<main class="wrap">
+ <div class="act" id="act" hidden><span id="actT"></span><button id="actX">Séance libre</button></div>
+ <div class="tabs" role="tablist">
+  <button role="tab" id="xP" aria-selected="true">Pompes</button>
+  <button role="tab" id="xG" aria-selected="false">Gainage</button>
+  <button role="tab" id="xS" aria-selected="false">Squats</button>
+ </div>
+ <div class="stage" id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <video id="vid" playsinline muted></video>
+  <div class="empty" id="empty"><strong id="eT">Prêt pour vos pompes ?</strong><span>Téléphone posé au sol, de profil, en paysage, corps entier dans le cadre.</span></div>
+  <div class="hud" id="hud" hidden><span class="num" id="cOk">0</span><small id="cOkL">pompes valides</small><small id="tgt"></small></div>
+  <div class="ko" id="koBox" hidden><span class="num" id="cKo">0</span><small id="cKoL">refusées</small></div>
+  <div class="cue" id="cue" hidden></div>
+ </div>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.pri{background:var(--co2);color:#fff}
+.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.ctrl input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--mut);font-size:14px;margin:6px 0 0}
+select{font:500 16px Barlow;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+#status{min-height:22px;margin:8px 0 0;font-size:14px;color:var(--mut)}
+</style>
+ <div class="ctrl">
+  <label class="btn pri">Filmer ma série<input type="file" id="fCap" accept="video/*" capture="environment"></label>
+  <label class="btn sec">Importer une vidéo<input type="file" id="fImp" accept="video/*"></label>
+  <button class="sec" id="bLive">Caméra en direct</button>
+  <button class="sec" id="bDemo">Voir une démo</button>
+  <button class="sec" id="bStop" hidden>Arrêter</button>
+ </div>
+ <div class="row">
+  <span id="thrW"><label for="thr" id="thrL">Descente</label> <select id="thr"><option value="90">Stricte : coude ≤ 90°</option><option value="100" selected>Standard : coude ≤ 100°</option><option value="110">Débutant : coude ≤ 110°</option></select></span>
+ </div>
+ <p id="status" aria-live="polite"></p>
+
+<style>
+.sum{display:none;background:var(--card);border-radius:16px;padding:16px 18px;margin:12px 0;box-shadow:inset 0 0 0 1.5px var(--line)}
+.sum.on{display:block}
+.sum h2{font:800 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.sum p{margin:0 0 12px;color:var(--mut)}
+.log{list-style:none;margin:8px 0 30px;padding:0}
+.log li{display:grid;grid-template-columns:3.4em 4em minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.log .n{font:800 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.log .d{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.tag{font-weight:600}.tag.v{color:light-dark(#8a6a00,var(--ok))}.tag.x{color:var(--ko)}
+.tag span{color:var(--mut);font-weight:400}
+h3{font:800 22px "Barlow Condensed",sans-serif;margin:22px 0 0}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 0}
+</style>
+ <div class="sum" id="sum">
+  <h2 id="sumT"></h2>
+  <p id="sumP"></p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="sec" id="bNew">Lancer un défi</button><a class="btn wa" id="shr" target="_blank" rel="noopener">Partager sur WhatsApp</a></div>
+ </div>
+ <h3>Journal de la séance</h3>
+ <p class="hint" id="rule"></p>
+ <ul class="log" id="log"></ul>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
