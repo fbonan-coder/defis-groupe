@@ -167,7 +167,7 @@ function drawVoice() {
   $('bVoix').setAttribute('aria-pressed', voice.enabled);
 }
 $('bVoix').onclick = () => { voice.unlock(); voice.setEnabled(!voice.enabled); drawVoice(); if (voice.enabled) voice.say('Voix du coach activée.'); };
-for (const id of ['bDemo', 'bLive', 'lCap', 'lImp']) $(id).addEventListener('pointerdown', () => voice.unlock());
+for (const id of ['bDemo', 'bLive', 'lCap']) $(id).addEventListener('pointerdown', () => voice.unlock());
 drawVoice();
 
 /* ---------- écran allumé pendant une série ---------- */
@@ -263,7 +263,6 @@ $('bNew').onclick = async () => {
 
 /* ---------- commandes ---------- */
 $('fCap').onchange = (e) => { det.playFile(e.target.files[0]); e.target.value = ''; };
-$('fImp').onchange = (e) => { det.playFile(e.target.files[0]); e.target.value = ''; };
 $('bLive').onclick = () => det.live();
 $('bDemo').onclick = () => det.demo();
 $('bStop').onclick = () => { det.stop(false); det.cue('Séance arrêtée'); };
