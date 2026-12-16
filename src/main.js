@@ -170,6 +170,24 @@ $('bVoix').onclick = () => { voice.unlock(); voice.setEnabled(!voice.enabled); d
 for (const id of ['bDemo', 'bLive', 'lCap', 'lImp']) $(id).addEventListener('pointerdown', () => voice.unlock());
 drawVoice();
 
+/* ---------- écran allumé pendant une série ---------- */
+// Screen Wake Lock : Chrome Android, Safari iOS 16.4+ ; ignoré ailleurs sans erreur.
+let wake = null, wantWake = false;
+async function keepAwake(on) {
+  wantWake = on;
+  try {
+    if (on && !wake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      wake = await navigator.wakeLock.request('screen');
+      wake.addEventListener('release', () => { wake = null; });
+    } else if (!on && wake) {
+      await wake.release();
+      wake = null;
+    }
+  } catch { /* refusé (batterie faible, page en arrière-plan…) */ }
+}
+// Le navigateur relâche le verrou quand on quitte l'app : on le reprend au retour.
+document.addEventListener('visibilitychange', () => { if (wantWake && document.visibilityState === 'visible') keepAwake(true); });
+
 /* ---------- détection ---------- */
 const det = createDetector({
   canvas: $('cv'), video: $('vid'), stage: $('stage'),
@@ -181,9 +199,10 @@ const det = createDetector({
     status,
     started: () => {
       const c = DATA.defis.find((c) => c.id === ACT && c.par !== ME);
+      keepAwake(true);
       coach.begin({ ex: EX, record: recordDuJour(EX), defi: c ? { v: c.valeur, by: c.par } : null, me: ME });
       $('log').innerHTML = ''; $('sum').classList.remove('on'); $('empty').hidden = true; $('hud').hidden = false; $('koBox').hidden = false; $('bStop').hidden = false; },
-    stopped: () => { $('bStop').hidden = true; queueMicrotask(() => coach.end(true)); },
+    stopped: () => { $('bStop').hidden = true; keepAwake(false); queueMicrotask(() => coach.end(true)); },
     event: (type, d) => { if (type === 'rep') coach.rep(d); else if (type === 'tick') coach.tick(d); else if (type === 'fault') coach.fault(d); },
     finished: (r) => { coach.end(false, r); summary(r); },
   },

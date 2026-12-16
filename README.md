@@ -64,5 +64,6 @@ npm run dev
 ## Bon à savoir
 
 - **Sécurité** : la clé Supabase publique permet à quiconque a l'adresse de l'app de lire et d'écrire. C'est suffisant pour un groupe d'amis. Pour aller plus loin, il faudra un code de groupe ou une connexion par lien magique.
+- **Écran allumé** : pendant une série, l'app empêche le téléphone de se mettre en veille (Wake Lock : Chrome Android, Safari iOS 16.4 et plus récents).
 - **Cadrage** : posez le téléphone au sol, de profil, en paysage, avec le corps entier dans le cadre.
 - **Seuils** : pompes et squats ont trois niveaux d'exigence. Le gainage exige un alignement épaule-hanche-cheville d'au moins 160°.
