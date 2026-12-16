@@ -207,7 +207,7 @@ export function createDetector({ canvas, video, stage, thr, ui }) {
   det.live = async () => {
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 1280, height: 720 }, audio: false }); }
-    catch { ui.status('Accès à la caméra refusé : autorisez-la dans le navigateur, ou utilisez « Filmer ma série ».'); return; }
+    catch { ui.status('Accès à la caméra refusé : autorisez-la dans le navigateur, ou utilisez « Compter ma série ».'); return; }
     const id = start(false);
     try { await loadPose(); } catch (e) { fail(e); stream.getTracks().forEach((t) => t.stop()); return; }
     video.src = ''; video.srcObject = stream; clock = () => performance.now() / 1000;

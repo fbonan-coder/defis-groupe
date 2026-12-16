@@ -33,7 +33,7 @@ App web pour un petit groupe d'amis qui se motivent à coups de défis : **pompe
 4. **Déployer** : cliquez sur *Deploy* dans Bolt, puis ouvrez l'URL publique sur votre téléphone.
 5. **Inviter** : choisissez votre prénom, puis touchez « Inviter par WhatsApp ».
 
-> La caméra en direct peut être bloquée dans l'aperçu de Bolt, qui tourne dans un cadre. Testez-la sur l'URL déployée. « Filmer ma série » et « Voir une démo » marchent partout.
+> La caméra en direct peut être bloquée dans l'aperçu de Bolt, qui tourne dans un cadre. Testez-la sur l'URL déployée. « Compter ma série » et « Voir une démo » marchent partout.
 
 ## Coach vocal (Inworld TTS)
 
