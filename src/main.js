@@ -1,5 +1,6 @@
 import * as db from './store.js';
 import { createDetector } from './detect.js';
+import { createVoice, createCoach } from './coach.js';
 
 const $ = (id) => document.getElementById(id);
 const COLS = ['#ffcf33', '#7ee0ff', '#ff9ad5', '#9dffb0', '#ffa45c', '#c6a8ff', '#ffffff'];
@@ -149,6 +150,26 @@ function idle() {
   $('cKoL').textContent = T.ko;
 }
 
+/* ---------- coach vocal ---------- */
+const voice = createVoice(db.tts);
+const coach = createCoach(voice);
+function recordDuJour(ex) {
+  const today = new Date().toDateString();
+  let best = null;
+  for (const s of DATA.seances) {
+    if (s.exercice !== ex || !s.valeur || new Date(s.created_at).toDateString() !== today) continue;
+    if (!best || s.valeur > best.v) best = { v: s.valeur, by: s.membre };
+  }
+  return best;
+}
+function drawVoice() {
+  $('bVoix').textContent = voice.enabled ? 'Voix du coach : activée' : 'Voix du coach : coupée';
+  $('bVoix').setAttribute('aria-pressed', voice.enabled);
+}
+$('bVoix').onclick = () => { voice.unlock(); voice.setEnabled(!voice.enabled); drawVoice(); if (voice.enabled) voice.say('Voix du coach activée.'); };
+for (const id of ['bDemo', 'bLive', 'lCap', 'lImp']) $(id).addEventListener('pointerdown', () => voice.unlock());
+drawVoice();
+
 /* ---------- détection ---------- */
 const det = createDetector({
   canvas: $('cv'), video: $('vid'), stage: $('stage'),
@@ -158,9 +179,13 @@ const det = createDetector({
     count: (ok, ko, ex) => { $('cOk').textContent = CNT(ex) ? ok : mmss(ok); $('cKo').textContent = ko; },
     log: (n, d, ok, lab, why) => { const li = document.createElement('li'); li.innerHTML = `<span class="n">${n}</span><span class="d">${d}</span><span class="tag ${ok ? 'v' : 'x'}">${lab}<span> · ${why}</span></span>`; $('log').prepend(li); },
     status,
-    started: () => { $('log').innerHTML = ''; $('sum').classList.remove('on'); $('empty').hidden = true; $('hud').hidden = false; $('koBox').hidden = false; $('bStop').hidden = false; },
-    stopped: () => { $('bStop').hidden = true; },
-    finished: (r) => summary(r),
+    started: () => {
+      const c = DATA.defis.find((c) => c.id === ACT && c.par !== ME);
+      coach.begin({ ex: EX, record: recordDuJour(EX), defi: c ? { v: c.valeur, by: c.par } : null, me: ME });
+      $('log').innerHTML = ''; $('sum').classList.remove('on'); $('empty').hidden = true; $('hud').hidden = false; $('koBox').hidden = false; $('bStop').hidden = false; },
+    stopped: () => { $('bStop').hidden = true; queueMicrotask(() => coach.end(true)); },
+    event: (type, d) => { if (type === 'rep') coach.rep(d); else if (type === 'tick') coach.tick(d); else if (type === 'fault') coach.fault(d); },
+    finished: (r) => { coach.end(false, r); summary(r); },
   },
 });
 det.ex = EX;

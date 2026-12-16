@@ -39,6 +39,7 @@ export function createDetector({ canvas, video, stage, thr, ui }) {
   const counted = (ok, lab, why, depth, word) => {
     ok ? S.ok++ : S.ko++;
     ui.count(S.ok, S.ko, det.ex);
+    ui.event?.('rep', { ok, n: S.ok, why });
     ui.log('#' + S.n, Math.round(depth) + '°', ok, ok ? lab[0] : lab[1], why);
     ui.cue(ok ? `${word} ${S.n} ${lab[0].toLowerCase()}` : `${word} ${S.n} ${lab[1].toLowerCase()}`, ok ? 'good' : 'bad');
     if (ok) setTimeout(checkTarget, 700);
@@ -93,11 +94,12 @@ export function createDetector({ canvas, video, stage, thr, ui }) {
     if (B >= PLANK_MIN) {
       endFault(t); S.sec += dt; S.run += dt; S.best = Math.max(S.best, S.run);
       ui.count(S.sec, S.ko, 'G');
+      ui.event?.('tick', S.sec);
       if (det.target != null && S.sec >= det.target) ui.cue('Défi égalé ! Tenez encore', 'good');
       else ui.cue(S.sec < 3 ? 'Position validée, tenez !' : 'Tenez… ' + mmss(S.sec), 'good');
     } else {
       const f = below ? 'hanches trop basses' : 'fesses trop hautes';
-      if (S.fault !== f) { endFault(t); S.fault = f; S.fs = t; }
+      if (S.fault !== f) { endFault(t); S.fault = f; S.fs = t; ui.event?.('fault', f); }
       S.run = 0;
       ui.cue(below ? 'Remontez les hanches !' : 'Descendez les fesses !', 'bad');
     }

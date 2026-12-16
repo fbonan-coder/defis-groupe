@@ -8,3 +8,4 @@ Règles pour les modifications :
 - src/store.js est la seule porte d'accès aux données ; il bascule en mode local si VITE_SUPABASE_URL est absent.
 - src/detect.js contient les règles de validation des mouvements ; ne pas modifier les seuils sans le demander.
 - La caméra en direct peut être bloquée dans l'aperçu Bolt : tester sur l'URL déployée.
+- Le coach vocal (src/coach.js) passe uniquement par la fonction Supabase supabase/functions/tts ; ne jamais mettre la clé Inworld dans le code client.

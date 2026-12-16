@@ -6,6 +6,8 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const online = Boolean(url && key);
 const sb = online ? createClient(url, key) : null;
+// Fonction Supabase qui relaie Inworld TTS (la clé Inworld reste côté serveur)
+export const tts = online ? { url: `${url.replace(/\/$/, '')}/functions/v1/tts`, key } : { url: null, key: null };
 
 /* ---------- mode local ---------- */
 const LK = 'defisGroupeLocal';
