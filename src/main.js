@@ -43,7 +43,7 @@ function drawGroup() {
     || '<span class="chip" style="padding-right:12px">Personne pour l\'instant</span>';
   $('bMe').textContent = ME ? `Vous êtes ${ME} · changer` : 'Choisir mon prénom';
   $('note').hidden = db.online;
-  $('inv').href = wa('On se lance des défis sport entre nous : pompes, gainage et squats, validés par la caméra du téléphone. Rejoignez le groupe 💪');
+  $('inv').href = wa('On se lance des défis sport entre nous : pompes, gainage et squats, validés par la caméra du téléphone. La vidéo reste sur votre téléphone, seuls les scores sont partagés. Rejoignez le groupe 💪');
 
   $('board').innerHTML = C.length ? C.map((c) => {
     const others = DATA.membres.filter((n) => n !== c.par);
@@ -94,7 +94,7 @@ $('actX').onclick = () => setAct(null);
 /* ---------- identité ---------- */
 function askName() {
   $('ovList').innerHTML = DATA.membres.map((n) => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('');
-  $('ovP').textContent = DATA.membres.length ? 'Touchez votre prénom, ou ajoutez-le pour rejoindre le groupe.' : 'Vous êtes le premier : indiquez votre prénom pour créer le groupe.';
+  $('ovP').textContent = DATA.membres.length ? 'Touchez votre prénom, ou ajoutez-le pour rejoindre le groupe. Le groupe verra vos scores, jamais vos vidéos.' : 'Vous êtes le premier : indiquez votre prénom pour créer le groupe. Le groupe verra vos scores, jamais vos vidéos.';
   $('ov').hidden = false;
 }
 async function setMe(n) {
@@ -240,7 +240,7 @@ async function summary(r) {
   try {
     if (v) await db.addSeance(ME, EX, v, r.ko);
     if (c && (r.n || v)) await db.addResultat(c.id, ME, v);
-    status(c ? 'Résultat enregistré sur le défi.' : v ? 'Séance enregistrée dans le fil du groupe.' : '');
+    status(c ? 'Score partagé sur le défi. La vidéo, elle, reste sur votre téléphone.' : v ? 'Score partagé dans le fil du groupe. La vidéo, elle, reste sur votre téléphone.' : '');
   } catch (e) { status('Enregistrement impossible : ' + e.message); }
   refresh();
 }

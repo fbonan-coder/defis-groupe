@@ -95,7 +95,7 @@ button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{
 <div class="ov" id="ov" hidden>
  <form class="ovc" id="ovF">
   <h2>Qui êtes-vous ?</h2>
-  <p id="ovP">Touchez votre prénom, ou ajoutez-le pour rejoindre le groupe.</p>
+  <p id="ovP">Touchez votre prénom, ou ajoutez-le pour rejoindre le groupe. Le groupe verra vos scores, jamais vos vidéos.</p>
   <div class="ovl" id="ovList"></div>
   <input id="ovN" maxlength="24" placeholder="Votre prénom" aria-label="Votre prénom" autocomplete="given-name">
   <button class="pri" type="submit">Rejoindre le groupe</button>
@@ -130,7 +130,7 @@ button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{
  <div class="stage" id="stage">
   <canvas id="cv" width="1280" height="720"></canvas>
   <video id="vid" playsinline muted></video>
-  <div class="empty" id="empty"><strong id="eT">Prêt pour vos pompes ?</strong><span>Téléphone posé au sol, de profil, en paysage, corps entier dans le cadre.</span></div>
+  <div class="empty" id="empty"><strong id="eT">Prêt pour vos pompes ?</strong><span>Téléphone posé au sol, de profil, en paysage, corps entier dans le cadre.</span><span style="font-size:13px;opacity:.8">Image visible par vous seul, jamais envoyée.</span></div>
   <div class="hud" id="hud" hidden><span class="num" id="cOk">0</span><small id="cOkL">pompes valides</small><small id="tgt"></small></div>
   <div class="ko" id="koBox" hidden><span class="num" id="cKo">0</span><small id="cKoL">refusées</small></div>
   <div class="cue" id="cue" hidden></div>
@@ -143,6 +143,7 @@ button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{
 .ctrl input{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--mut);font-size:14px;margin:6px 0 0}
 select{font:500 16px Barlow;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.priv{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#e8ecff,#161c3d);color:var(--ink);font-size:14px}
 #status{min-height:22px;margin:8px 0 0;font-size:14px;color:var(--mut)}
 </style>
  <div class="ctrl">
@@ -156,6 +157,7 @@ select{font:500 16px Barlow;min-height:40px;border-radius:10px;border:1.5px soli
  <div class="row">
   <span id="thrW"><label for="thr" id="thrL">Descente</label> <select id="thr"><option value="90">Stricte : coude ≤ 90°</option><option value="100" selected>Standard : coude ≤ 100°</option><option value="110">Débutant : coude ≤ 110°</option></select></span>
  </div>
+ <p class="priv" id="priv"><strong>La vidéo ne quitte jamais votre téléphone.</strong> Elle est analysée sur place, puis oubliée : le groupe ne voit que vos scores.</p>
  <p id="status" aria-live="polite"></p>
 
 <style>
